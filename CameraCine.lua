@@ -944,7 +944,7 @@ bDejar.Activated:Connect(function()
 	local cabeza = char and char:FindFirstChild("Head")
 	if not libre or not cabeza then return end
 	local cf = (activa and piezas[1]) and piezas[1].p.CFrame or cabeza.CFrame * CFrame.new(0, 0.5, -3)
-	apagar()
+	menu.Visible = false
 	crear(libre, cf)
 	contar()
 end)
