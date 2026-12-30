@@ -68,7 +68,7 @@ local function nuevo(clase, padre, pos, tam, texto)
 	local o = Instance.new(clase)
 	o.Position, o.Size, o.BorderSizePixel = pos, tam, 0
 	o.BackgroundColor3 = Color3.new(0, 0, 0)
-	if texto then o.Text, o.TextColor3, o.TextSize = texto, Color3.new(1, 1, 1), 14 end
+	if texto then o.Text, o.TextColor3, o.TextSize, o.Font = texto, Color3.new(1, 1, 1), 14, Enum.Font.SpecialElite end
 	o.Parent = padre
 	return o
 end
@@ -85,7 +85,7 @@ nuevo("Frame", marco, UDim2.fromScale(0, 0.91), UDim2.fromScale(1, 0.09))
 local rec = nuevo("TextLabel", marco, UDim2.fromScale(0.45, 0.11), UDim2.fromOffset(90, 22), "● REC")
 rec.BackgroundTransparency, rec.TextColor3 = 1, Color3.fromRGB(255, 60, 60)
 local sepia = Instance.new("ColorCorrectionEffect")
-sepia.TintColor, sepia.Saturation, sepia.Contrast = Color3.fromRGB(255, 232, 195), -0.6, 0.15
+sepia.TintColor, sepia.Saturation, sepia.Contrast = Color3.fromRGB(250, 244, 230), -1, 0.25
 sepia.Enabled, sepia.Parent = false, Lighting
 
 local mandos = nuevo("Frame", gui, UDim2.new(), UDim2.fromScale(1, 1))
@@ -1139,28 +1139,103 @@ local function btn(padre, pos, tam, texto, color)
 	return b
 end
 
+---------------- ESTILO FORMAL ----------------
+local BLANCO, CLARO = Color3.fromRGB(12, 12, 12), Color3.fromRGB(28, 27, 25) -- BLANCO = letra sobre crema
+local TEXTO, MARINO = Color3.fromRGB(236, 228, 206), Color3.fromRGB(226, 216, 190) -- MARINO = crema
+local GRANATE = Color3.fromRGB(75, 72, 66)
+local function estilo(b, fondoColor, letra)
+	b.BackgroundColor3, b.TextColor3 = fondoColor or CLARO, letra or TEXTO
+	b.TextWrapped, b.Font = true, Enum.Font.SpecialElite
+	if not b:FindFirstChildOfClass("UIStroke") then
+		local borde = Instance.new("UIStroke")
+		borde.Color, borde.Thickness, borde.ApplyStrokeMode = Color3.fromRGB(150, 142, 122), 1.5, Enum.ApplyStrokeMode.Border
+		borde.Parent = b
+	end
+end
+fondo.BackgroundColor3, scroll.ScrollBarImageColor3 = Color3.fromRGB(9, 9, 9), MARINO
+for _, x in ipairs({ 0, 1 }) do -- perforaciones de cinta de película
+	for n = 0, 40 do
+		local hueco = nuevo("Frame", fondo, UDim2.new(x, x == 0 and 2 or -8, 0, n * 26 + 6), UDim2.fromOffset(6, 12))
+		hueco.BackgroundColor3 = Color3.fromRGB(190, 182, 160)
+	end
+end
+estilo(bX, MARINO, BLANCO)
+local marcaTitulo = nuevo("TextLabel", fondo, UDim2.fromOffset(16, 52), UDim2.new(1, -96, 0, 42), "Cámara de Cine")
+marcaTitulo.BackgroundTransparency, marcaTitulo.TextColor3, marcaTitulo.TextSize = 1, MARINO, 28
+marcaTitulo.Font, marcaTitulo.TextXAlignment = Enum.Font.Antique, Enum.TextXAlignment.Left
+for _, b in ipairs({ bActiva, bVista, bFiltro, bSuave, bDist, bCentrar, bMarcar, bToma, bAim, bDejar, bRecoger }) do
+	estilo(b)
+end
+estilo(bQuitar, GRANATE, BLANCO)
+for _, par in ipairs({ { barraVel, relleno, textoVel }, { barraSen, rellenoSen, textoSen } }) do
+	par[1].BackgroundColor3, par[2].BackgroundColor3 = CLARO, Color3.fromRGB(100, 94, 80)
+	par[3].TextColor3 = TEXTO
+end
+marcarModo = function(i)
+	modo = i
+	for n, b in ipairs(bModos) do
+		estilo(b, n == i and MARINO or CLARO, n == i and BLANCO or TEXTO)
+	end
+end
+marcarModo(modo)
+
 ---------------- PESTAÑAS ----------------
 local tabs = {}
-for i, nombre in ipairs({ "🎛 Control", "📺 Cámaras", "🗂 Almacén" }) do
-	tabs[i] = btn(fondo, UDim2.new((i - 1) / 3, 6, 0, 100), UDim2.new(1 / 3, -12, 0, 40), nombre)
+for i, nombre in ipairs({ "Cámara", "Tomas", "Monitores", "Almacén", "Ajustes" }) do
+	tabs[i] = btn(fondo, UDim2.new((i - 1) / 5, 3, 0, 100), UDim2.new(1 / 5, -6, 0, 40), nombre)
+	tabs[i].TextSize = 13
 end
-scroll.Position, scroll.Size = UDim2.fromOffset(0, 146), UDim2.new(1, 0, 1, -146)
+scroll.Position, scroll.Size = UDim2.fromOffset(0, 148), UDim2.new(1, 0, 1, -148)
 
-local bGrabar = btn(menu, UDim2.new(), UDim2.new(), "● Grabar todas", ROJO)
-local bFoto = btn(menu, UDim2.new(), UDim2.new(), "📷 Foto de todas", MORADO)
-local info = nuevo("TextLabel", menu, UDim2.new(), UDim2.new(), "")
-info.BackgroundTransparency, info.TextWrapped = 1, true
+local bGrabar = btn(menu, UDim2.new(), UDim2.new(), "● Grabar todas")
+local bFoto = btn(menu, UDim2.new(), UDim2.new(), "Foto de todas")
+estilo(bGrabar, GRANATE, BLANCO)
+estilo(bFoto, MARINO, BLANCO)
+
+local titulos = {}
+local function seccion(texto)
+	local t = nuevo("TextLabel", menu, UDim2.new(), UDim2.new(), texto)
+	t.BackgroundTransparency, t.TextColor3, t.Font = 1, MARINO, Enum.Font.Antique
+	t.TextXAlignment, t.TextSize, t.TextWrapped = Enum.TextXAlignment.Left, 16, true
+	table.insert(titulos, t)
+	return t
+end
+local sControl, sObjetivo = seccion("Control de cámara"), seccion("Objetivo")
+local sTomas, sFijas = seccion("Elige una toma"), seccion("Cámaras fijas")
+local sDiez, sGrabar = seccion("Cámara 10 (persigue)"), seccion("Grabación")
+local info, sImagen = seccion(""), seccion("Imagen y movimiento")
+local sSalir = seccion("Salir")
+
+local bTomas = {}
+for n = 0, #TOMAS do
+	local b = btn(menu, UDim2.new(), UDim2.new(), n == 0 and "Libre" or n .. ". " .. TOMAS[n])
+	estilo(b)
+	bTomas[#bTomas + 1] = b
+	b.Activated:Connect(function()
+		if n > 0 and not raizDe(objetivo) then sTomas.Text = "Primero marca un objetivo" return end
+		if not activa then encender() end
+		if not activa then return end
+		sTomas.Text = "Elige una toma"
+		ponerAim(false)
+		ponerToma(n)
+		if n > 0 then
+			tercera = false
+			bVista.Text = "Vista: 1ra"
+		end
+		menu.Visible = false
+	end)
+end
+
 local elementos = {}
-bMonitor.Visible = false
+bMonitor.Visible, bToma.Visible = false, false
 
 acomodar = function()
 	local ancho = math.max(scroll.AbsoluteSize.X, 300)
 	local mitad = (ancho - 24) / 2
 	local y = 4
-	local todos = { bActiva, bVista, bFiltro, bSuave, bDist, bCentrar, bMarcar, bToma, bAim, bQuitar,
-		barraVel, barraSen, bDejar, bRecoger, bModos[1], bModos[2], bModos[3], bModos[4], bGrabar, bFoto, info }
-	for _, b in ipairs(todos) do b.Visible = false end
-	for _, b in ipairs(elementos) do b.Visible = pestana == 3 end
+	for _, x in ipairs(menu:GetChildren()) do
+		if x:IsA("GuiObject") then x.Visible = false end
+	end
 	local function fila(lista, cols, alto)
 		local w = (ancho - 24) / cols
 		for n, b in ipairs(lista) do
@@ -1170,31 +1245,50 @@ acomodar = function()
 		end
 		y += math.ceil(#lista / cols) * (alto + 8)
 	end
+	local function titulo(t)
+		y += 6
+		fila({ t }, 1, 26)
+	end
 	if pestana == 1 then
-		fila({ bActiva, bVista, bFiltro, bSuave, bDist, bCentrar, bMarcar, bToma, bAim }, 3, 54)
-		fila({ barraVel, barraSen }, 2, 48)
-		y += 16
-		fila({ bQuitar }, 1, 46)
+		titulo(sControl)
+		fila({ bActiva, bVista, bAim }, 3, 56)
+		titulo(sObjetivo)
+		fila({ bMarcar }, 1, 56)
 	elseif pestana == 2 then
-		fila({ bDejar, bRecoger }, 2, 50)
+		titulo(sObjetivo)
+		fila({ bMarcar }, 1, 48)
+		titulo(sTomas)
+		fila(bTomas, 3, 50)
+	elseif pestana == 3 then
+		titulo(sFijas)
+		fila({ bDejar, bRecoger }, 2, 48)
+		titulo(sDiez)
 		fila(bModos, 4, 44)
-		fila({ bGrabar, bFoto }, 2, 50)
-	else
-		fila({ info }, 1, 36)
+		titulo(sGrabar)
+		fila({ bGrabar, bFoto }, 2, 48)
+		y += 8
+	elseif pestana == 4 then
+		titulo(info)
 		fila(elementos, 3, 64)
+	else
+		titulo(sImagen)
+		fila({ bFiltro, bSuave, bDist, bCentrar }, 2, 50)
+		fila({ barraVel, barraSen }, 2, 48)
+		titulo(sSalir)
+		fila({ bQuitar }, 1, 46)
 	end
 	local h = math.floor((mitad - 8) * 9 / 16)
 	for n, p in ipairs(pantallas) do -- fuera de la vista si no es su pestaña
-		p.marco.Visible = pestana == 2
-		p.marco.Position = pestana == 2
+		p.marco.Visible = pestana == 3
+		p.marco.Position = pestana == 3
 			and UDim2.fromOffset(12 + ((n - 1) % 2) * mitad, y + math.floor((n - 1) / 2) * (h + 10))
 			or UDim2.fromOffset(0, -5000)
 		p.marco.Size = UDim2.fromOffset(mitad - 8, h)
 	end
 	menu.Position, menu.Size = UDim2.new(), UDim2.fromOffset(ancho, y)
-	scroll.CanvasSize = UDim2.fromOffset(0, y + (pestana == 2 and 5 * (h + 10) or 0) + 20)
+	scroll.CanvasSize = UDim2.fromOffset(0, y + (pestana == 3 and 5 * (h + 10) or 0) + 20)
 	for i, t in ipairs(tabs) do
-		t.BackgroundColor3 = i == pestana and Color3.fromRGB(190, 140, 40) or GRIS
+		estilo(t, i == pestana and MARINO or CLARO, i == pestana and BLANCO or TEXTO)
 	end
 end
 
@@ -1316,6 +1410,7 @@ end
 
 ---------------- VISOR CON FILTROS ----------------
 local FILTROS = {
+	{ "Cine 1928", Color3.fromRGB(250, 244, 230), -1, 0.35, 0 },
 	{ "Normal", Color3.new(1, 1, 1), 0, 0, 0 },
 	{ "Sepia", Color3.fromRGB(255, 232, 195), -0.6, 0.15, 0 },
 	{ "Blanco y negro", Color3.new(1, 1, 1), -1, 0.2, 0 },
@@ -1461,27 +1556,30 @@ local function refrescar()
 	for _, b in ipairs(elementos) do b:Destroy() end
 	elementos = {}
 	for i, t in ipairs(videos) do
-		local b = btn(menu, UDim2.new(), UDim2.new(), string.format("▶ Video %d\n%.0f s", i, #t.cuadros * PASO), Color3.fromRGB(40, 70, 130))
+		local b = btn(menu, UDim2.new(), UDim2.new(), string.format("▶ Video %d\n%.0f s", i, #t.cuadros * PASO), MARINO)
+		b.TextColor3 = BLANCO
 		b.Activated:Connect(function() ver(videos, i) end)
 		table.insert(elementos, b)
 	end
 	for i in ipairs(fotos) do
-		local b = btn(menu, UDim2.new(), UDim2.new(), "📷 Foto " .. i, MORADO)
+		local b = btn(menu, UDim2.new(), UDim2.new(), "Foto " .. i, CLARO)
+		b.TextColor3 = TEXTO
 		b.Activated:Connect(function() ver(fotos, i) end)
 		table.insert(elementos, b)
 	end
+	if pestana == 4 then task.defer(acomodar) end
 	info.Text = #elementos == 0 and "Todavía no grabaste nada" or ("Videos: " .. #videos .. "   Fotos: " .. #fotos)
 end
 
 local function abrirPestana(i)
 	pestana = i
-	if i == 3 then refrescar() end
+	if i == 4 then refrescar() end
 	scroll.CanvasPosition = Vector2.zero
 	acomodar()
 end
 for i, t in ipairs(tabs) do t.Activated:Connect(function() abrirPestana(i) end) end
 menu:GetPropertyChangedSignal("Visible"):Connect(function()
-	if menu.Visible and pestana == 3 then refrescar() end
+	if menu.Visible and pestana == 4 then refrescar() end
 end)
 
 bGrabar.Activated:Connect(function()
@@ -1496,12 +1594,12 @@ bFil.Activated:Connect(function() ponerFiltro(filtroActual % #FILTROS + 1) end)
 bLimpio.Activated:Connect(function() botones(false) end)
 tocar.Activated:Connect(function() botones(true) end)
 bVolver2.Activated:Connect(function()
-	pestana = 3
+	pestana = 4
 	cerrar()
 end)
 bBorrar.Activated:Connect(function()
 	if viendo then table.remove(viendo.tabla, viendo.i) end
-	pestana = 3
+	pestana = 4
 	cerrar()
 end)
 gui.Destroying:Connect(function()
@@ -1516,5 +1614,3 @@ gui.Destroying:Connect(function()
 end)
 end)()
 end
-
-
